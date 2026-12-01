@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HireLens — AI Resume Screening for Technical Hiring</title>
+    <meta
+      name="description"
+      content="Define the technical skills you need, upload a resume, and receive a structured AI screening report with a Hiring Meter score out of 100."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="HireLens home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6" />
+              <path d="m9 14 2 2 4-4" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">HireLens</span>
+            <span class="brand-sub">Talent Intelligence</span>
+          </span>
+        </a>
+
+        <nav class="nav" aria-label="Primary">
+          <a href="#workspace">Screening</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#scoring">Scoring</a>
+        </nav>
+
+        <div class="header-actions">
+          <span class="header-tag">AI-assisted screening</span>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div id="connectionNotice" class="notice hidden" role="alert">
+        <div class="notice-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v4M12 16h.01" />
+          </svg>
+          <p>
+            <strong>Screening server not detected.</strong>
+            Start it with <code>npm start</code> in the project folder, then open
+            <a href="http://localhost:3000/">http://localhost:3000</a>.
+          </p>
+        </div>
+      </div>
+
+      <section class="hero container" id="workspace">
+        <div class="hero-copy">
+          <p class="eyebrow">Technical hiring · AI screening</p>
+          <h1>Screen technical candidates with a clear, defensible score.</h1>
+          <p class="lead">
+            Define the skills you need and upload a candidate's resume. HireLens reads the
+            document, compares it against your criteria, and returns a structured report with a
+            Hiring Meter score out of 100.
+          </p>
+
+          <ul class="trust-list">
+            <li>Skill-by-skill evidence drawn from the resume</li>
+            <li>Consistent, criteria-based scoring</li>
+            <li>Structured reports ready for human review</li>
+          </ul>
+
+          <p class="hero-note">
+            HireLens supports your judgment. It does not make the hiring decision.
+          </p>
+        </div>
+
+        <div class="screening-card">
+          <div class="card-top">
+            <div>
+              <h2>New screening</h2>
+              <p>Two steps. One report.</p>
+            </div>
+            <span class="badge-soft">Required</span>
+          </div>
+
+          <div class="form-section">
+            <div class="field-head">
+              <span class="step-badge">1</span>
+              <label for="skills">Technical skills required</label>
+            </div>
+            <p class="field-hint">List the must-have skills. Comma-separated works best.</p>
+
+            <textarea
+              id="skills"
+              class="textarea"
+              rows="3"
+              placeholder="e.g. React, TypeScript, Node.js, REST APIs, PostgreSQL, AWS, CI/CD"
+              autocomplete="off"
+              spellcheck="false"
+            ></textarea>
+
+            <div class="chips" id="skillChips" aria-label="Skill suggestions">
+              <button class="chip" type="button" data-skills="React, TypeScript, HTML, CSS, Next.js, Accessibility">Frontend</button>
+              <button class="chip" type="button" data-skills="Node.js, Python, REST APIs, PostgreSQL, Redis, Docker">Backend</button>
+              <button class="chip" type="button" data-skills="React, Node.js, TypeScript, SQL, REST APIs, AWS, CI/CD">Full-Stack</button>
+              <button class="chip" type="button" data-skills="Python, SQL, Pandas, PyTorch, Machine Learning, Statistics">Data / ML</button>
+              <button class="chip" type="button" data-skills="AWS, Docker, Kubernetes, Terraform, CI/CD, Linux, Observability">DevOps</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="field-head">
+              <span class="step-badge">2</span>
+              <label>Candidate resume</label>
+            </div>
+            <p class="field-hint">Text-based PDF, up to 10 MB.</p>
+
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload a resume PDF">
+              <span class="dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6" />
+                  <path d="M12 18v-6" />
+                  <path d="m9 15 3-3 3 3" />
+                </svg>
+              </span>
+              <p class="dropzone-title"><strong>Choose a file</strong> or drag and drop</p>
+              <p class="muted small">PDF only · text-based</p>
+              <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
+            </div>
+
+            <div id="fileCard" class="file-card hidden">
+              <span class="file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+              </span>
+              <div class="file-meta">
+                <span id="fileName" class="file-name">resume.pdf</span>
+                <span id="fileSize" class="muted small">0 KB</span>
+              </div>
+              <button id="removeFile" class="remove-btn" type="button" aria-label="Remove file">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <button id="analyzeBtn" class="btn primary" type="button" disabled>
+              Run screening
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </button>
+            <span id="modelNote" class="form-note">Analysis is generated by AI.</span>
+          </div>
+
+          <div id="errorBox" class="error-box hidden" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+            <div>
+              <p id="errorTitle" class="error-title">Something went wrong</p>
+              <p id="errorDetail" class="error-detail"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="result" class="result container hidden" aria-live="polite">
+        <div class="report">
+          <div class="report-head">
+            <div class="report-heading">
+              <p class="eyebrow">Screening report</p>
+              <h2 id="candidateName">Candidate</h2>
+              <span id="verdict" class="verdict">—</span>
+            </div>
+
+            <div id="meter" class="meter" data-level="warn" role="img" aria-label="Hiring Meter score">
+              <svg class="meter-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="meter-track" cx="60" cy="60" r="52" />
+                <circle id="meterRing" class="meter-ring" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="meter-center">
+                <span id="meterScore" class="meter-score">0</span>
+                <small>Hiring Meter</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="report-body">
+            <p id="summary" class="summary"></p>
+
+            <div class="grid-2">
+              <div class="card">
+                <h3 class="card-title"><span class="dot dot-good" aria-hidden="true"></span> Strong points</h3>
+                <ul id="strongList" class="point-list"></ul>
+              </div>
+              <div class="card">
+                <h3 class="card-title"><span class="dot dot-bad" aria-hidden="true"></span> Weak points</h3>
+                <ul id="weakList" class="point-list"></ul>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Skill match</h3>
+              <ul id="skillList" class="skill-list"></ul>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Experience highlights</h3>
+              <ul id="highlightList" class="highlight-list"></ul>
+            </div>
+
+            <div class="card recommendation-card">
+              <h3 class="card-title">Recommendation</h3>
+              <p id="recommendation" class="recommendation-text"></p>
+            </div>
+
+            <div class="report-actions">
+              <button id="resetBtn" class="btn ghost" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                Screen another resume
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section container" id="how-it-works">
+        <div class="section-head">
+          <p class="eyebrow">Process</p>
+          <h2>How screening works</h2>
+          <p class="section-lead">Three steps, from job requirements to a review-ready assessment.</p>
+        </div>
+
+        <div class="step-grid">
+          <article class="step-item">
+            <span class="step-num">01</span>
+            <h3>Define requirements</h3>
+            <p>Enter the technical skills the role requires. These become the criteria for every evaluation.</p>
+          </article>
+          <article class="step-item">
+            <span class="step-num">02</span>
+            <h3>Upload the resume</h3>
+            <p>The PDF's text is extracted in your browser and sent securely to the AI for analysis.</p>
+          </article>
+          <article class="step-item">
+            <span class="step-num">03</span>
+            <h3>Review the report</h3>
+            <p>Receive strengths, gaps, a skill-by-skill match, and a Hiring Meter score for review.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="scoring" id="scoring">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Scoring</p>
+            <h2>Understanding the Hiring Meter</h2>
+            <p class="section-lead">
+              The score reflects alignment between the resume and your stated requirements. It is a
+              decision aid, not a verdict.
+            </p>
+          </div>
+
+          <div class="score-grid">
+            <div class="score-item" data-level="good">
+              <span class="score-range">85–100</span>
+              <span class="score-label">Strong match</span>
+              <p>Clear, demonstrated evidence across the required skills.</p>
+            </div>
+            <div class="score-item" data-level="good">
+              <span class="score-range">70–84</span>
+              <span class="score-label">Good match</span>
+              <p>Most requirements are met, with minor gaps to verify.</p>
+            </div>
+            <div class="score-item" data-level="warn">
+              <span class="score-range">50–69</span>
+              <span class="score-label">Partial match</span>
+              <p>Some relevant experience, but notable gaps remain.</p>
+            </div>
+            <div class="score-item" data-level="bad">
+              <span class="score-range">0–49</span>
+              <span class="score-label">Weak match</span>
+              <p>Limited alignment with the required technical skills.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner container">
+        <div class="footer-brand">
+          <span class="footer-brand-name">HireLens</span>
+          <p>AI-assisted technical resume screening with transparent, criteria-based scoring.</p>
+        </div>
+        <div class="footer-links">
+          <div>
+            <h4>Product</h4>
+            <a href="#workspace">Screening</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#scoring">Scoring</a>
+          </div>
+          <div>
+            <h4>Principles</h4>
+            <span>Human-in-the-loop</span>
+            <span>Evidence-based</span>
+            <span>Skills first</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom container">
+        <span>© 2026 HireLens</span>
+        <span>For internal evaluation. Always verify with a human review.</span>
+      </div>
+    </footer>
+
+    <div id="overlay" class="overlay hidden" role="status" aria-live="polite">
+      <div class="overlay-card">
+        <span class="spinner" aria-hidden="true"></span>
+        <p id="overlayText">Reading your PDF…</p>
+        <p class="muted small">This can take a few seconds.</p>
+      </div>
+    </div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
